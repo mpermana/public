@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171e1a">
+  <title>Hollowmere — An old-world adventure</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Hollowmere home"><span class="brand-icon">♜</span><span>HOLLOWMERE<small>A CHRONICLE OF THE OLD KINGDOM</small></span></a>
+    <nav aria-label="Game menu"><button class="nav-link active" data-action="world">The world</button><button class="nav-link" data-action="journal">Journal <span class="nav-dot"></span></button><button class="nav-link" data-action="inventory">Inventory</button><span class="nav-divider"></span><button class="icon-button" data-action="sound" title="Toggle ambient sound" aria-label="Enable ambient sound">♫</button><button class="icon-button" data-action="help" title="How to play" aria-label="How to play">?</button></nav>
+  </header>
+  <main>
+    <section class="intro"><div><div class="eyebrow"><span></span> YOUR ADVENTURE CONTINUES</div><h1>The road to Hollowmere</h1><p>The crown is lost. The woods remember. Your story is unwritten.</p></div><button class="outline-button save-button" data-action="save"><span>◇</span> Save journey <kbd>F5</kbd></button></section>
+    <div class="game-layout">
+      <section class="world-panel" aria-label="World exploration">
+        <div class="panel-bar"><div class="location"><span class="location-icon">⌖</span><div><strong id="location">The Greenward</strong><span>OUTSKIRTS OF HOLLOWMERE</span></div></div><div class="world-time"><span class="sun">☼</span><span id="time">Day 1 · 08:00</span><span class="weather">Clear skies</span></div></div>
+        <div class="map-wrap"><canvas id="world" width="896" height="576" tabindex="0" aria-label="Pixel art world map. Use arrow keys or WASD to move, E to interact."></canvas><div class="map-label"><span class="map-label-line"></span> THE GREENWARD <span class="map-label-line"></span></div><div class="map-coordinates" id="coordinates">24° N &nbsp; 18° E</div><button class="map-expand" data-action="fullscreen" title="Expand map" aria-label="Expand map">⛶</button><div id="encounter" class="encounter" hidden></div><div id="toast" class="toast" role="status" hidden></div></div>
+        <div class="map-footer"><span><i class="status-dot"></i><span id="mode-label">Exploring the overworld</span></span><span class="map-hint">Click a tile to travel <span>·</span> <kbd>E</kbd> interact</span></div>
+        <div class="action-bar"><button class="action-button primary" data-action="interact"><span class="action-icon">☞</span><span>Interact<small>Talk & explore</small></span><kbd>E</kbd></button><button class="action-button" data-action="inventory"><span class="action-icon">♧</span><span>Inventory<small>Your belongings</small></span><kbd>I</kbd></button><button class="action-button" data-action="rest"><span class="action-icon">☾</span><span>Make camp<small>Rest & recover</small></span><kbd>R</kbd></button><button class="action-button" data-action="journal"><span class="action-icon">▤</span><span>Journal<small>Follow the thread</small></span><kbd>J</kbd></button></div>
+      </section>
+      <aside>
+        <section class="party-panel"><div class="section-title"><h2>Your fellowship</h2><span>3 COMPANIONS</span></div><div id="party"></div><div class="supplies"><span><b class="gold-icon">◈</b><strong id="gold">128</strong> gold</span><span><b>♧</b><strong id="food">24</strong> rations</span></div></section>
+        <section class="quest-panel"><div class="section-title"><h2>The path ahead</h2><span class="tiny-diamond">◇</span></div><div class="quest-category">MAIN CHRONICLE <span>01</span></div><h3>A light in the ruins</h3><p>Something stirs beneath the old watchtower. Find Warden Aldric in the village of Ashford.</p><div class="quest-step" id="quest-step"><span class="quest-circle"></span> Speak with Warden Aldric</div><button class="text-button" data-action="journal">Open your journal <span>↗</span></button></section>
+        <section class="log-panel"><div class="section-title"><h2>Along the way</h2><span class="live-dot"></span></div><div id="log" class="log" aria-live="polite"></div></section>
+      </aside>
+    </div>
+    <footer class="page-footer"><span><span class="footer-mark">✦</span> Every road holds a story.</span><div><span><kbd>W</kbd><span class="key-group"><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> or arrow keys to move</span><span class="footer-divider"></span><button data-action="help">A little guidance <span>↗</span></button></div><span class="version">CHAPTER I <span>·</span> v0.1</span></footer>
+  </main>
+  <dialog id="modal"><div class="modal-top"><span class="eyebrow">HOLLOWMERE CHRONICLES</span><button class="icon-button" id="close-modal" aria-label="Close dialog">×</button></div><div id="modal-content"></div></dialog>
+</body>
+</html>

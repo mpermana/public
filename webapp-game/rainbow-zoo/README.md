@@ -38,6 +38,10 @@ Tips for parents:
   A / ← →" nudge. The menu shows the same hint under the highlighted item.
 - **Levels and hats:** see below. Pick a hat in the menu's hat row; press the
   worn hat again to take it off.
+- **Bubble Shooter** pairs every rainbow color with one picture that really is
+  that color (a yellow banana, a red ladybug), so "three yellow ones" and
+  "three bananas" are the same move. The 🍓 / 🐾 buttons swap between fruits
+  and animals. Each wall cleared adds one more color, up to all seven.
 - Language, animal, sound, controller, level and hat are remembered in the browser.
 
 ## Stars, levels and hats
@@ -59,6 +63,7 @@ Level 2 takes 10 stars, level 3 another 20, and so on, up to 60 per level
 | 🍎 Snack Time | 1 per bite, 2 for the wished-for food, +3 when fully grown |
 | 🎈 Letter Balloons | 2 per balloon popped with its key, 1 if clicked |
 | 🫧 Bubble Pop | 1 per bubble |
+| 🎯 Bubble Shooter | 1 per bubble popped, 2 per bubble dropped, +5 for clearing the wall |
 | 🎮 Button Party | 2 per right button, 5 on every fifth in a row |
 | 🕐 Clock Time | 5 per quiz solved, 1 for each part of the day found (once per visit) |
 
@@ -70,6 +75,7 @@ Level 2 takes 10 stars, level 3 another 20, and so on, up to 60 per level
 | 🍎 **Snack Time** | ⌨️ 🖱️ 🎮 | Walk to fruits and vegetables, or drag them to the animal with the mouse. Each bite says the food's name and makes the animal **bigger**. The thought bubble shows a favorite food for bonus hearts. When the animal is fully grown there's a party, then it starts small again. |
 | 🎈 **Letter Balloons** | ⌨️ | Balloons float up with letters (ABC) or numbers (123). Press the matching key to pop them. The on-screen keyboard lights up where each key is. |
 | 🫧 **Bubble Pop** | 🖱️ 🎮 | Click bubbles to pop them and hear the animal or food inside. "Touch" mode pops by just moving the mouse over them (easier). A controller drives a sparkle cursor; A pops. |
+| 🎯 **Bubble Shooter** | 🖱️ ⌨️ 🎮 | A wall of rainbow bubbles, each color carrying one animal or fruit. Aim the animal's blow-pipe with the mouse, the arrow keys, a d-pad or a stick, and shoot with a click, Space or A. A dotted path shows exactly where the bubble will land. Three or more of a kind pop and say their name, and bubbles left hanging fall down. 🌈 rainbow bubbles match whatever they touch; X / Y (or ↓) swaps the loaded bubble for the spare one. Nobody can lose: when the wall reaches the dashed line the animal clears it with a rainbow blast and a fresh wall appears. |
 | 🎮 **Button Party** | 🎮 ⌨️ | A big controller on screen. Press the glowing button and the animal celebrates; every button says its color, and the d-pad says up/down/left/right. Sticks wiggle on screen. PlayStation controllers get ✕ ○ □ △ colors. No controller? Use keys A B X Y. |
 | 🕐 **Clock Time** | ⌨️ 🖱️ 🎮 | A rainbow clock. ← → move half an hour, ↑ ↓ one hour. Number keys jump to an hour; you can drag the long hand or click the day timeline. The animal shows the zoo's routine (wake up, breakfast, play, lunch, nap, snack, dinner, bath, bedtime) and the sky turns to night. 🕐 shows the real time; 🎯 (or X) starts a quiz: "Can you make it 3 o'clock?" |
 

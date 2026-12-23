@@ -51,6 +51,7 @@ const WORDS = {
   horse:      ['horse', 'うま|uma', '马|mǎ', 'kuda'],
   cat:        ['cat', 'ねこ|neko', '猫|māo', 'kucing'],
   ladybug:    ['ladybug', 'てんとうむし|tentōmushi', '瓢虫|piáochóng', 'kepik'],
+  octopus:    ['octopus', 'たこ|tako', '章鱼|zhāngyú', 'gurita'],
 
   // Fruits
   apple:      ['apple', 'りんご|ringo', '苹果|píngguǒ', 'apel'],
@@ -61,6 +62,8 @@ const WORDS = {
   orange:     ['orange', 'みかん|mikan', '橘子|júzi', 'jeruk'],
   peach:      ['peach', 'もも|momo', '桃子|táozi', 'persik'],
   cherry:     ['cherry', 'さくらんぼ|sakuranbo', '樱桃|yīngtáo', 'ceri'],
+  blueberry:  ['blueberry', 'ブルーベリー|burūberī', '蓝莓|lánméi', 'bluberi'],
+  kiwi:       ['kiwi', 'キウイ|kiui', '猕猴桃|míhóutáo', 'kiwi'],
 
   // Vegetables
   carrot:     ['carrot', 'にんじん|ninjin', '胡萝卜|húluóbo', 'wortel'],
@@ -116,6 +119,7 @@ const WORDS = {
   mode_bubbles: ['Bubble Pop', 'しゃぼんだま|shabondama', '泡泡|pàopao', 'Gelembung'],
   mode_buttons: ['Button Party', 'ボタン|botan', '按钮|ànniǔ', 'Tombol'],
   mode_clock:   ['Clock Time', 'とけい|tokei', '时钟|shízhōng', 'Jam'],
+  mode_shooter: ['Bubble Shooter', 'バブルシューター|baburu shūtā', '泡泡射手|pàopao shèshǒu', 'Tembak Gelembung'],
 };
 
 function word(key, lang = Settings.lang) {

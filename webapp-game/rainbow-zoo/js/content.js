@@ -40,6 +40,8 @@ const FOODS = [
   { id: 'orange',     emoji: '🍊', kind: 'fruit' },
   { id: 'peach',      emoji: '🍑', kind: 'fruit' },
   { id: 'cherry',     emoji: '🍒', kind: 'fruit' },
+  { id: 'blueberry',  emoji: '🫐', kind: 'fruit' },
+  { id: 'kiwi',       emoji: '🥝', kind: 'fruit' },
   { id: 'carrot',     emoji: '🥕', kind: 'vegetable' },
   { id: 'broccoli',   emoji: '🥦', kind: 'vegetable' },
   { id: 'corn',       emoji: '🌽', kind: 'vegetable' },
@@ -47,6 +49,29 @@ const FOODS = [
   { id: 'cucumber',   emoji: '🥒', kind: 'vegetable' },
   { id: 'potato',     emoji: '🥔', kind: 'vegetable' },
 ];
+
+// Bubble Shooter: one picture per rainbow color, so the color and the picture
+// always agree ("three yellow bananas"). Ids must exist in WORDS.
+const SHOOTER_SETS = {
+  fruit: [
+    { color: 'red',    id: 'apple',     emoji: '🍎' },
+    { color: 'orange', id: 'orange',    emoji: '🍊' },
+    { color: 'yellow', id: 'banana',    emoji: '🍌' },
+    { color: 'green',  id: 'kiwi',      emoji: '🥝' },
+    { color: 'blue',   id: 'blueberry', emoji: '🫐' },
+    { color: 'purple', id: 'grapes',    emoji: '🍇' },
+    { color: 'pink',   id: 'peach',     emoji: '🍑' },
+  ],
+  animal: [
+    { color: 'red',    id: 'ladybug',  emoji: '🐞' },
+    { color: 'orange', id: 'hamster',  emoji: '🐹' },
+    { color: 'yellow', id: 'lion',     emoji: '🦁' },
+    { color: 'green',  id: 'dinosaur', emoji: '🦕' },
+    { color: 'blue',   id: 'elephant', emoji: '🐘' },
+    { color: 'purple', id: 'octopus',  emoji: '🐙' },
+    { color: 'pink',   id: 'rabbit',   emoji: '🐰' },
+  ],
+};
 
 const RAINBOW = [
   { id: 'c_red',    hex: '#ff4d6d', dark: '#d62e50' },

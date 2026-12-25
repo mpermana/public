@@ -102,6 +102,24 @@ quizGame('addition', {
   },
 });
 
+quizGame('subtraction', {
+  rounds: 5,
+  make(i) {
+    const a = randi(i < 2 ? 2 : 3, 5), b = randi(1, a - 1), [emoji, things] = pick(COUNT_THINGS);
+    return {
+      prompt: `${NUMBER_WORDS[a]} ${things}. Take away ${NUMBER_WORDS[b]}. How many are left?`,
+      show(ctx, ar) {
+        drawCountables(ctx, { x: ar.x, y: ar.y, w: ar.w * 0.42, h: ar.h }, emoji, a, 70);
+        drawText(ctx, '-', ar.x + ar.w * 0.5, ar.y + ar.h / 2, 110, { color: '#ff8fb8' });
+        drawCountables(ctx, { x: ar.x + ar.w * 0.58, y: ar.y, w: ar.w * 0.42, h: ar.h }, emoji, b, 70);
+        drawText(ctx, `${a} - ${b} = ?`, ar.x + ar.w / 2, ar.y + ar.h - 30, 40, { color: '#7b6a8f' });
+      },
+      choices: numberChoices(a - b, 10),
+      after: `${a} take away ${b} is ${a - b}!`,
+    };
+  },
+});
+
 // A balloon in a color, for the colors quiz.
 function drawBalloon(ctx, x, y, r, color) {
   ctx.strokeStyle = 'rgba(80,60,100,.5)';

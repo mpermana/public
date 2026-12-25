@@ -1,36 +1,46 @@
-// The resort world map: a big illustrated overhead map with all eight
+// The resort world map: a big illustrated overhead map with all nine
 // destinations joined by paths. Tap a place and Hammy walks there along the
 // paths. Drag to look around, scroll / pinch / +− to zoom.
 
-const MAP_W = 2400, MAP_H = 1500;
+const MAP_W = 3400, MAP_H = 2200;
 
 // Where each destination is on the map: `node` is where the path arrives,
 // `area` is what can be tapped, `label` is where its name sign floats.
 const MAP_PLACES = {
-  house:      { node: [1180, 650], area: [880, 170, 600, 470], label: [1180, 150] },
-  pool:       { node: [1720, 690], area: [1730, 430, 560, 330], label: [2010, 405] },
-  sports:     { node: [1760, 1120], area: [1770, 950, 600, 470], label: [2070, 935] },
-  playground: { node: [640, 1080], area: [180, 960, 560, 420], label: [470, 945] },
-  garden:     { node: [570, 560], area: [150, 200, 620, 440], label: [460, 185] },
-  bbq:        { node: [860, 880], area: [640, 730, 360, 230], label: [820, 715] },
-  games:      { node: [1200, 1190], area: [1040, 1180, 330, 250], label: [1205, 1165] },
-  village:    { node: [1960, 310], area: [1780, 30, 580, 340], label: [2070, 25] },
+  house:      { node: [1650, 900], area: [1290, 320, 620, 560], label: [1600, 300] },
+  pool:       { node: [2750, 1500], area: [2580, 1110, 580, 360], label: [2850, 1080] },
+  sports:     { node: [2850, 1720], area: [2550, 1700, 600, 420], label: [2850, 1665] },
+  playground: { node: [600, 1660], area: [310, 1690, 560, 400], label: [600, 1655] },
+  garden:     { node: [560, 870], area: [260, 400, 620, 430], label: [560, 370] },
+  bbq:        { node: [950, 1440], area: [780, 1150, 350, 250], label: [950, 1120] },
+  games:      { node: [1750, 1790], area: [1570, 1760, 360, 260], label: [1750, 1730] },
+  village:    { node: [3000, 770], area: [2730, 300, 550, 430], label: [3000, 270] },
+  restaurant: { node: [2300, 580], area: [2010, 160, 580, 380], label: [2300, 130] },
 };
 
 // Paths between places (polylines through the plaza).
 const MAP_EDGES = [
-  ['plaza', 'house', [[1200, 960], [1190, 800], [1180, 650]]],
-  ['plaza', 'bbq', [[1200, 960], [1030, 940], [860, 880]]],
-  ['bbq', 'garden', [[860, 880], [720, 730], [570, 560]]],
-  ['plaza', 'playground', [[1200, 960], [930, 1050], [640, 1080]]],
-  ['plaza', 'games', [[1200, 960], [1215, 1080], [1200, 1190]]],
-  ['plaza', 'sports', [[1200, 960], [1480, 1050], [1760, 1120]]],
-  ['plaza', 'pool', [[1200, 960], [1480, 870], [1720, 690]]],
-  ['pool', 'village', [[1720, 690], [1830, 500], [1960, 310]]],
-  ['house', 'garden', [[1180, 650], [870, 590], [570, 560]]],
-  ['house', 'pool', [[1180, 650], [1450, 650], [1720, 690]]],
+  ['plaza', 'house', [[1750, 1350], [1700, 1130], [1650, 900]]],
+  ['plaza', 'bbq', [[1750, 1350], [1350, 1430], [950, 1440]]],
+  ['bbq', 'garden', [[950, 1440], [720, 1180], [560, 870]]],
+  ['plaza', 'playground', [[1750, 1350], [1200, 1560], [600, 1660]]],
+  ['plaza', 'games', [[1750, 1350], [1775, 1570], [1750, 1790]]],
+  ['plaza', 'sports', [[1750, 1350], [2300, 1590], [2850, 1720]]],
+  ['plaza', 'pool', [[1750, 1350], [2150, 1430], [2750, 1500]]],
+  ['pool', 'village', [[2750, 1500], [2950, 1150], [3000, 770]]],
+  ['plaza', 'restaurant', [[1750, 1350], [2000, 970], [2300, 580]]],
+  ['restaurant', 'pool', [[2300, 580], [2600, 1020], [2750, 1500]]],
+  ['house', 'garden', [[1650, 900], [1100, 870], [560, 870]]],
+  ['house', 'pool', [[1650, 900], [2150, 1150], [2750, 1500]]],
 ];
-const MAP_NODES = { plaza: [1200, 960], ...Object.fromEntries(Object.entries(MAP_PLACES).map(([k, v]) => [k, v.node])) };
+const MAP_NODES = { plaza: [1750, 1350], ...Object.fromEntries(Object.entries(MAP_PLACES).map(([k, v]) => [k, v.node])) };
+
+// How far a point is from a path segment (used to keep trees off the paths).
+function segDist(x, y, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? clamp(((x - ax) * dx + (y - ay) * dy) / l, 0, 1) : 0;
+  return dist(x, y, ax + dx * t, ay + dy * t);
+}
 
 // Shortest route along the paths, as a list of points.
 function mapRoute(from, to) {
@@ -75,60 +85,60 @@ const MapArt = {
     }
     for (const [, , pts] of MAP_EDGES) Art.path(g, pts, 54);
     // Plaza
-    ellipse(g, 1200, 960, 170, 110);
+    ellipse(g, 1750, 1350, 170, 110);
     g.fillStyle = PAL.pathEdge;
     g.fill();
-    ellipse(g, 1200, 958, 160, 102);
+    ellipse(g, 1750, 1348, 160, 102);
     g.fillStyle = PAL.path;
     g.fill();
     g.strokeStyle = 'rgba(200,170,120,.35)';
     g.lineWidth = 3;
-    for (let r = 40; r < 150; r += 36) { ellipse(g, 1200, 958, r, r * 0.64); g.stroke(); }
+    for (let r = 40; r < 150; r += 36) { ellipse(g, 1750, 1348, r, r * 0.64); g.stroke(); }
     // House lawn and patio
-    rr(g, 900, 470, 560, 140, 40);
+    rr(g, 1320, 670, 560, 140, 40);
     g.fillStyle = '#f3e2cc';
     g.fill();
     // Pool deck
-    rr(g, 1740, 440, 540, 310, 50);
+    rr(g, 2600, 1140, 540, 310, 50);
     g.fillStyle = '#f7e9d2';
     g.fill();
     g.strokeStyle = '#e7d3b2';
     g.lineWidth = 4;
     g.stroke();
     // Sports: track and field
-    ellipse(g, 2070, 1190, 290, 210);
+    ellipse(g, 2850, 1910, 290, 210);
     g.fillStyle = '#ff9a8a';
     g.fill();
-    ellipse(g, 2070, 1190, 240, 165);
+    ellipse(g, 2850, 1910, 240, 165);
     g.fillStyle = '#8fd474';
     g.fill();
     g.strokeStyle = 'rgba(255,255,255,.7)';
     g.lineWidth = 3;
-    for (const r of [265, 252]) { ellipse(g, 2070, 1190, r, r * 0.725); g.stroke(); }
+    for (const r of [265, 252]) { ellipse(g, 2850, 1910, r, r * 0.725); g.stroke(); }
     // Playground sand
-    ellipse(g, 460, 1170, 270, 190);
+    ellipse(g, 590, 1890, 270, 190);
     g.fillStyle = sandPattern(g);
     g.fill();
     g.strokeStyle = PAL.sandDark;
     g.lineWidth = 5;
     g.stroke();
     // Garden beds
-    rr(g, 170, 230, 590, 400, 60);
+    rr(g, 270, 420, 590, 400, 60);
     g.fillStyle = '#b9e89e';
     g.fill();
     // BBQ deck
-    rr(g, 660, 760, 330, 180, 26);
+    rr(g, 790, 1170, 330, 180, 26);
     g.fillStyle = woodPattern(g, '#e3b27c');
     g.fill();
     g.strokeStyle = PAL.woodDark;
     g.lineWidth = 4;
     g.stroke();
     // Village green
-    ellipse(g, 2070, 210, 260, 150);
+    ellipse(g, 3000, 540, 260, 150);
     g.fillStyle = '#b7eb9c';
     g.fill();
     // Games zone forecourt
-    rr(g, 1030, 1260, 350, 160, 30);
+    rr(g, 1575, 1815, 350, 160, 30);
     g.fillStyle = tilePattern(g, '#f5ecff', '#e6dbff', 50);
     g.fill();
   },
@@ -190,6 +200,20 @@ const MapArt = {
       box(ctx, px - 30, y + 80, 60, 30, 10, '#ffffff', { lw: 2.5 });
     }
     for (const bx of [x - 300, x - 140, x + 140, x + 300]) Art.bush(ctx, bx, y + 10, 0.7, { flowers: '#ff9ec4', seed: bx });
+  },
+
+  restaurant(ctx, x, y) {
+    const night = Clock.light().night, lit = night > 0.3;
+    groundShadow(ctx, x, y + 8, 500, 48);
+    box(ctx, x - 250, y - 230, 500, 230, 26, '#fff7e8', { lw: 5, line: '#d7a768' });
+    rr(ctx, x - 280, y - 280, 560, 82, 28);
+    paint(ctx, '#ff9b8f', y - 280, y - 198, { lw: 4, line: '#d76f67' });
+    for (let i = 0; i < 7; i++) {
+      rr(ctx, x - 250 + i * 76, y - 280, 38, 82, 16);
+      paint(ctx, i % 2 ? '#fff7e8' : '#ffd34d', y - 280, y - 198, { lw: 0 });
+    }
+    box(ctx, x - 75, y - 150, 150, 150, 18, lit ? '#ffe9a8' : '#8bc9b3', { lw: 4, line: '#4d927c' });
+    drawText(ctx, 'RESTAURANTS', x, y - 300, 30, { color: '#b54f59', stroke: '#fff', sw: 0.3 });
   },
 
   pool(ctx, x, y) {
@@ -335,8 +359,8 @@ const MapArt = {
   trees: (() => {
     const rnd = seeded(2024), out = [];
     const clear = (x, y) => Object.values(MAP_PLACES).every(p => !(x > p.area[0] - 40 && x < p.area[0] + p.area[2] + 40 && y > p.area[1] - 40 && y < p.area[1] + p.area[3] + 80))
-      && MAP_EDGES.every(([, , pts]) => pts.every(([px, py]) => dist(x, y, px, py) > 120)) && dist(x, y, 1200, 960) > 260;
-    for (let i = 0; i < 400 && out.length < 46; i++) {
+      && MAP_EDGES.every(([, , pts]) => pts.every((q, i) => !i || segDist(x, y, pts[i - 1][0], pts[i - 1][1], q[0], q[1]) > 86)) && dist(x, y, 1750, 1350) > 300;
+    for (let i = 0; i < 1200 && out.length < 95; i++) {
       const x = rnd() * MAP_W, y = 60 + rnd() * (MAP_H - 60);
       if (clear(x, y)) out.push({ x, y, s: 0.6 + rnd() * 0.4, kind: rnd() < 0.25 ? 'pine' : rnd() < 0.15 ? 'blossom' : 'round', seed: i });
     }
@@ -349,7 +373,7 @@ const MapArt = {
 const MapScene = {
   sim: true,
   back: null,
-  cam: { x: MAP_W / 2, y: MAP_H / 2, z: 0.6 },
+  cam: { x: MAP_W / 2, y: MAP_H / 2, z: 0.75 },
   node: 'house',
   walker: null,
   buttons: [],
@@ -364,12 +388,13 @@ const MapScene = {
     this.ham = { x: n[0], y: n[1], facing: 1 };
     this.walker = null;
     this.drag = null;
-    this.cam.z = clamp(this.cam.z || this.fitZoom(), this.fitZoom(), 1.6);
+    this.cam.z = clamp(this.cam.z || 0.75, this.fitZoom(), 1.6);
     this.focus(n[0], n[1], true);
     this.buttons = [
       { x: W - 92, y: 300, w: 72, h: 72, emoji: '➕', color: '#ffffff', onClick: () => this.zoomBy(1.25) },
       { x: W - 92, y: 386, w: 72, h: 72, emoji: '➖', color: '#ffffff', onClick: () => this.zoomBy(0.8) },
       { x: W - 92, y: 472, w: 72, h: 72, emoji: '🔭', color: '#ffffff', onClick: () => { this.cam.z = this.fitZoom(); this.focus(MAP_W / 2, MAP_H / 2, true); } },
+      { x: W - 92, y: 558, w: 72, h: 72, emoji: '🐹', color: '#ffffff', onClick: () => { this.cam.z = Math.max(this.cam.z, 0.75); this.focus(this.ham.x, this.ham.y, true); } },
     ];
     if (params.travelTo) this.travel(params.travelTo);
   },
@@ -425,7 +450,7 @@ const MapScene = {
   update(dt) {
     const w = this.walker, h = this.ham;
     if (w) {
-      let step = 430 * dt;
+      let step = 620 * dt;
       while (step > 0 && w.i < w.route.length) {
         const [tx, ty] = w.route[w.i], d = dist(h.x, h.y, tx, ty);
         if (d <= step) {
@@ -458,8 +483,8 @@ const MapScene = {
     } else {
       const [dx, dy] = Input.dir();
       if (dx || dy) {
-        this.cam.x += dx * 700 * dt / this.cam.z;
-        this.cam.y += dy * 700 * dt / this.cam.z;
+        this.cam.x += dx * 900 * dt / this.cam.z;
+        this.cam.y += dy * 900 * dt / this.cam.z;
         this.clampCam();
       }
     }
@@ -490,15 +515,16 @@ const MapScene = {
     // Everything that stands up is drawn back to front.
     const items = [
       ...MapArt.trees.map(tr => ({ y: tr.y, draw: () => Art.tree(ctx, tr.x, tr.y, tr.s, { kind: tr.kind, seed: tr.seed }) })),
-      { y: 580, draw: () => MapArt.house(ctx, 1180, 560) },
-      { y: 640, draw: () => MapArt.pool(ctx, 1990, 600) },
-      { y: 1150, draw: () => MapArt.sports(ctx, 2070, 1180) },
-      { y: 1150, draw: () => MapArt.playground(ctx, 470, 1130) },
-      { y: 430, draw: () => MapArt.garden(ctx, 460, 430) },
-      { y: 860, draw: () => MapArt.bbq(ctx, 820, 840) },
-      { y: 1400, draw: () => MapArt.games(ctx, 1205, 1395) },
-      { y: 200, draw: () => MapArt.village(ctx, 2070, 190) },
-      { y: 960, draw: () => { Art.fountain(ctx, 1200, 975, 0.8); for (const [bx, by] of [[1060, 900], [1340, 900]]) Art.bench(ctx, bx, by, 0.6); for (const lx of [1040, 1360]) Art.lamppost(ctx, lx, 1040, 0.7); } },
+      { y: 780, draw: () => MapArt.house(ctx, 1600, 760) },
+      { y: 1340, draw: () => MapArt.pool(ctx, 2850, 1300) },
+      { y: 1870, draw: () => MapArt.sports(ctx, 2850, 1900) },
+      { y: 1870, draw: () => MapArt.playground(ctx, 600, 1850) },
+      { y: 620, draw: () => MapArt.garden(ctx, 560, 620) },
+      { y: 1270, draw: () => MapArt.bbq(ctx, 950, 1250) },
+      { y: 1955, draw: () => MapArt.games(ctx, 1750, 1950) },
+      { y: 530, draw: () => MapArt.village(ctx, 3000, 520) },
+      { y: 500, draw: () => MapArt.restaurant(ctx, 2300, 480) },
+      { y: 1350, draw: () => { Art.fountain(ctx, 1750, 1365, 0.8); for (const [bx, by] of [[1610, 1290], [1890, 1290]]) Art.bench(ctx, bx, by, 0.6); for (const lx of [1590, 1910]) Art.lamppost(ctx, lx, 1430, 0.7); } },
       { y: this.ham.y, draw: () => drawHamster(ctx, this.ham.x, this.ham.y, 72, { pose: this.walker ? 'walk' : 'idle', facing: this.ham.facing, mood: Mood.current(), fx: false }) },
     ];
     items.sort((a, b) => a.y - b.y);
@@ -506,17 +532,17 @@ const MapScene = {
     // Butterflies, birds and cloud shadows drift over everything.
     for (let i = 0; i < 6; i++) {
       const a = t * 0.2 + i * 1.7;
-      Art.butterfly(ctx, 300 + i * 380 + Math.sin(a) * 120, 500 + Math.cos(a * 1.3) * 300 + i * 60, 0.9, Object.values(COLORS)[i], t + i);
+      Art.butterfly(ctx, 400 + i * 500 + Math.sin(a) * 120, 700 + Math.cos(a * 1.3) * 420 + i * 90, 0.9, Object.values(COLORS)[i], t + i);
     }
     for (let i = 0; i < 3; i++) {
       const bx = ((t * 60 + i * 900) % (MAP_W + 400)) - 200;
-      Art.bird(ctx, bx, 200 + i * 300 + Math.sin(t + i) * 30, 1.2);
-      Art.bird(ctx, bx - 40, 220 + i * 300 + Math.sin(t + i) * 30, 1);
+      Art.bird(ctx, bx, 250 + i * 470 + Math.sin(t + i) * 30, 1.2);
+      Art.bird(ctx, bx - 40, 270 + i * 470 + Math.sin(t + i) * 30, 1);
     }
     ctx.fillStyle = 'rgba(60,60,110,.07)';
     for (let i = 0; i < 4; i++) {
       const cx = ((t * 25 + i * 700) % (MAP_W + 600)) - 300;
-      ellipse(ctx, cx, 300 + i * 330, 220, 90);
+      ellipse(ctx, cx, 350 + i * 500, 240, 100);
       ctx.fill();
     }
   },
@@ -531,8 +557,8 @@ const MapScene = {
       const a = place.area, tl = this.toScreen(a[0], a[1]), br = this.toScreen(a[0] + a[2], a[1] + a[3]);
       place.screen = null;
       if (br.x < 0 || tl.x > W || br.y < 0 || tl.y > H) continue;
-      p.x = clamp(p.x, w / 2 + 12, W - w / 2 - 12);
       p.y = clamp(p.y, 120, H - 120);
+      p.x = clamp(p.x, w / 2 + 12, W - w / 2 - (p.y > 250 && p.y < 680 ? 130 : 12));
       place.screen = { x: p.x, y: p.y, w };
       const hover = this.hoverId === id;
       ctx.save();
@@ -632,8 +658,8 @@ defineScene('menu', {
   },
   update(dt) {
     this.t += dt;
-    MapScene.cam.x = MAP_W / 2 + Math.sin(this.t * 0.05) * 600;
-    MapScene.cam.y = MAP_H / 2 + Math.cos(this.t * 0.04) * 260;
+    MapScene.cam.x = MAP_W / 2 + Math.sin(this.t * 0.05) * 950;
+    MapScene.cam.y = MAP_H / 2 + Math.cos(this.t * 0.04) * 520;
     MapScene.clampCam();
   },
   draw(ctx) {

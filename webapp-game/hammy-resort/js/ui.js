@@ -304,7 +304,11 @@ const UI = {
         body.append(el('h3', '', `More to do in the ${esc(placeName(Game.id))}`));
         for (const id of here.slice(0, 6)) body.append(this.activityCard(ACTS[id], { done: S.today.done.includes(id) }));
       }
-      if (wishes[0]) Speech.say(wishes[0].line);
+      const top = wishes[0];
+      if (top && (top.why !== 'hunger' || !S.hungerVoiceDone)) {
+        Speech.say(top.line);
+        if (top.why === 'hunger') S.hungerVoiceDone = true;
+      }
     });
   },
 
@@ -361,7 +365,10 @@ const UI = {
       btn('🌟 Stickers & rewards', () => this.openStickers());
       btn('💭 Wishes', () => this.openWishes());
       body.append(row);
-      Speech.say(`${S.hamster.name} is ${MOODS[mood]}. ${top ? top.line : ''}`);
+      const hungerCall = top?.why === 'hunger';
+      const speakTop = top && (!hungerCall || !S.hungerVoiceDone);
+      if (top && hungerCall && !S.hungerVoiceDone) S.hungerVoiceDone = true;
+      Speech.say(`${S.hamster.name} is ${MOODS[mood]}. ${speakTop ? top.line : ''}`);
     });
   },
 

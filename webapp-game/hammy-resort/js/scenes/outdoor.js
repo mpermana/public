@@ -116,6 +116,39 @@ makeLocation({
   lights: () => [[205, 300, 200, '#ffe9a8', 0.4]],
 });
 
+// ------------------------------------------------------- restaurants
+
+makeLocation({
+  id: 'restaurant', title: 'Restaurants', music: 'village', outdoor: true,
+  walk: [{ x: 40, y: 470, w: 1520, h: 410 }],
+  blocks: [{ x: 210, y: 470, w: 1180, h: 280 }],
+  start: { x: 800, y: 760 },
+  spots: {
+    table: { name: 'Restaurant table', x: 800, y: 780, hit: { x: 620, y: 610, w: 360, h: 210 }, acts: ['restaurant'], alwaysAsk: true, badgeAt: { x: 800, y: 610 } },
+  },
+  family: { mom: { x: 430, y: 760, facing: 1 }, dad: { x: 1170, y: 760, facing: -1 } },
+  drawBack(g) {
+    outdoorBase(g, { seed: 44, ground: '#f4dfa9' });
+    rr(g, 230, 300, 1140, 380, 36);
+    paint(g, '#fff7e8', 300, 680, { lw: 5, line: '#d7a768' });
+    rr(g, 190, 270, 1220, 100, 32);
+    paint(g, '#ff9b8f', 270, 370, { lw: 4, line: '#d76f67' });
+    for (let i = 0; i < 8; i++) {
+      rr(g, 240 + i * 145, 270, 72, 100, 20);
+      paint(g, i % 2 ? '#fff7e8' : '#ffd34d', 270, 370, { lw: 0 });
+    }
+    drawText(g, 'RESTAURANTS', 800, 338, 48, { color: '#ffffff', stroke: '#b54f59', sw: 0.12 });
+    rr(g, 660, 390, 280, 170, 24);
+    paint(g, '#8bc9b3', 390, 560, { lw: 4, line: '#4d927c' });
+  },
+  drawDyn(ctx) {
+    Props.table(ctx, 800, 850, 390, 150, { cloth: '#ffd6e5' });
+    drawEmoji(ctx, '🍽️', 800, 750, 66);
+    drawEmoji(ctx, '🍕', 610, 760, 52);
+    drawEmoji(ctx, '🍔', 990, 760, 52);
+  },
+});
+
 // ----------------------------------------------------------------- sports
 
 makeLocation({
@@ -459,6 +492,7 @@ makeLocation({
   start: { x: 800, y: 700 },
   spots: {
     square: { name: 'Village square', x: 800, y: 700, hit: { x: 700, y: 590, w: 200, h: 120 }, acts: ['play_friend', 'share_food', 'invite'], alwaysAsk: true, badgeAt: { x: 800, y: 590 } },
+    snack: { name: 'Snack basket', x: 800, y: 620, hit: { x: 720, y: 560, w: 160, h: 130 }, acts: ['house_snack'], alwaysAsk: true, badgeAt: { x: 800, y: 550 } },
     stage: { name: 'Dance stage', x: 1320, y: 720, hit: { x: 1180, y: 640, w: 280, h: 210 }, acts: ['dance_party'] },
     party: { name: 'Party table', x: 510, y: 740, hit: { x: 380, y: 680, w: 260, h: 180 }, acts: ['birthday'] },
   },
@@ -493,6 +527,9 @@ makeLocation({
     Props.stringLights(ctx, 1180, 650, 1460, 650, 18);
     for (const px of [1180, 1460]) box(ctx, px - 5, 640, 10, 110, 3, PAL.woodDark, { lw: 2 });
     drawEmoji(ctx, '🪩', 1320, 600 + Math.sin(t * 2) * 4, 54);
+    drawEmoji(ctx, '🧺', 800, 605, 74);
+    drawEmoji(ctx, '🍪', 775, 590, 28);
+    drawEmoji(ctx, '🍎', 825, 590, 28);
     Props.table(ctx, 510, 850, 240, 110, { cloth: '#fff0b3' });
     drawEmoji(ctx, '🎂', 510, 720, 64);
     for (let i = 0; i < 3; i++) drawEmoji(ctx, '🎈', 400 + i * 110, 640 + Math.sin(t * 2 + i) * 8, 56);

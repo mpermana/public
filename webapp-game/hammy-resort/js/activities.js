@@ -12,6 +12,7 @@ const LOCATIONS = [
   { id: 'bbq', name: 'Barbecue Area', icon: '🍢', scene: 'bbq' },
   { id: 'games', name: 'Games Zone', icon: '🕹️', scene: 'games' },
   { id: 'village', name: 'Friends Village', icon: '🏘️', scene: 'village' },
+  { id: 'restaurant', name: 'Restaurants', icon: '🍽️', scene: 'restaurant' },
 ];
 const LOCATION = Object.fromEntries(LOCATIONS.map(l => [l.id, l]));
 
@@ -57,6 +58,8 @@ act('breakfast', 'Eat breakfast', '🥞', 'room:kitchen', 'table', 30, { hunger:
 act('lunch', 'Eat lunch', '🥪', 'room:kitchen', 'table', 30, { hunger: 50 }, 2, { game: 'meal', params: { meal: 'lunch' }, tags: ['meal'], hours: [11, 14], say: "It's lunch time! Yummy!" });
 act('dinner', 'Family dinner', '🍝', 'room:kitchen', 'table', 40, { hunger: 50, social: 12 }, 2, { game: 'meal', params: { meal: 'dinner' }, with: 'family', tags: ['meal', 'family'], hours: [17, 20.5], say: "Let's have dinner with Mom and Dad!" });
 act('snack', 'Have a snack', '🍪', 'room:kitchen', 'fridge', 10, { hunger: 22, fun: 4 }, 1, { game: 'meal', params: { meal: 'snack' }, tags: ['meal'], say: 'Can we have a little snack?' });
+act('house_snack', 'Snack near the houses', '🧺', 'village', 'snack', 10, { hunger: 22, fun: 4 }, 1, { game: 'meal', params: { meal: 'snack' }, tags: ['meal'], say: 'There is a snack basket near the houses!' });
+act('restaurant', 'Eat at a restaurant', '🍽️', 'restaurant', 'table', 35, { hunger: 50, social: 12 }, 2, { game: 'restaurant', with: 'family', tags: ['meal', 'family'], say: 'Can we eat at a restaurant together?' });
 act('cook_mom', 'Cook with Mom', '🥣', 'room:kitchen', 'stove', 30, { social: 20, learning: 10, fun: 10, hunger: 10 }, 3, { game: 'cook', with: 'mom', tags: ['family'], say: "Let's cook something yummy with Mom!" });
 act('wash_dishes', 'Wash the dishes', '🧽', 'room:kitchen', 'sink', 15, { fun: 6, learning: 4, social: 4 }, 2, { game: 'scrub', params: { kind: 'dishes' }, tags: ['chore'], say: 'I can help wash the dishes!' });
 
@@ -87,6 +90,7 @@ act('read_book', 'Read a picture book', '📚', 'room:reading', 'chair', 20, { l
 act('learn_letters', 'Learn letters', '🔤', 'room:study', 'desk', 15, { learning: 20, fun: 4 }, 2, { game: 'letters', tags: ['study'], say: "Let's learn the ABCs!" });
 act('learn_numbers', 'Count numbers', '🔢', 'room:study', 'desk', 15, { learning: 20, fun: 4 }, 2, { game: 'numbers', tags: ['study'], say: "Let's count to twenty!" });
 act('addition', 'Adding fun', '➕', 'room:study', 'desk', 15, { learning: 22 }, 2, { game: 'addition', tags: ['study'], say: 'Can we do some adding?' });
+act('subtraction', 'Taking away fun', '➖', 'room:study', 'desk', 15, { learning: 22 }, 2, { game: 'subtraction', tags: ['study'], say: 'Can we practice taking away?' });
 act('learn_colors', 'Learn colors', '🖌️', 'room:study', 'blocks', 15, { learning: 18, fun: 6 }, 2, { game: 'colors', tags: ['study'], say: "Let's learn colors!" });
 act('learn_shapes', 'Learn shapes', '🔷', 'room:study', 'blocks', 15, { learning: 18, fun: 6 }, 2, { game: 'shapes', tags: ['study'], say: "Let's find the shapes!" });
 act('matching', 'Big and small letters', '🔠', 'room:study', 'desk', 15, { learning: 18, fun: 4 }, 2, { game: 'matching', tags: ['study'], say: "Let's match the letters!" });
@@ -162,10 +166,10 @@ act('hug_mom', 'Hug Mom', '🤗', null, null, 2, { social: 15 }, 1, { inline: { 
 act('hug_dad', 'Hug Dad', '🤗', null, null, 2, { social: 15 }, 1, { inline: { kind: 'hug', secs: 3 }, with: 'dad' });
 
 // Hammy's favorite things (used for wishes) and what helps each need.
-const FAVORITES = ['piano', 'swim', 'read_book', 'gardening', 'karaoke', 'basketball', 'trampoline', 'build_tower', 'board_game', 'memory'];
+const FAVORITES = ['piano', 'swim', 'read_book', 'gardening', 'karaoke', 'basketball', 'trampoline', 'build_tower', 'board_game', 'memory', 'restaurant'];
 const FOR_NEED = {
   fun: ['slide', 'trampoline', 'karaoke', 'swim', 'basketball', 'bowling', 'toy_cars', 'swing', 'tower', 'play_train'],
-  learning: ['read_book', 'learn_letters', 'piano', 'learn_numbers', 'butterflies', 'pick_flowers', 'learn_shapes', 'addition'],
+  learning: ['read_book', 'learn_letters', 'piano', 'learn_numbers', 'butterflies', 'pick_flowers', 'learn_shapes', 'addition', 'subtraction'],
   social: ['play_mom', 'play_dad', 'hug_family', 'board_game', 'play_friend', 'piano_mom'],
 };
 
@@ -177,17 +181,17 @@ const SCHEDULE = [
   ['7:45', 'Breakfast', '🥞', ['breakfast']],
   ['8:30', 'Read books', '📚', ['read_book', 'read_together', 'bedtime_story']],
   ['9:00', 'Practice piano', '🎹', ['piano', 'piano_mom']],
-  ['9:30', 'Study time', '✏️', ['learn_letters', 'learn_numbers', 'addition', 'learn_colors', 'learn_shapes', 'matching', 'drawing']],
+  ['9:30', 'Study time', '✏️', ['learn_letters', 'learn_numbers', 'addition', 'subtraction', 'learn_colors', 'learn_shapes', 'matching', 'drawing']],
   ['10:00', 'Outdoor play', '🛝', ['slide', 'swing', 'trampoline', 'sandcastle', 'ball_pit', 'seesaw', 'climb', 'toy_cars']],
   ['11:30', 'Swimming or sports', '🏊', ['swim', 'float_toys', 'tennis', 'basketball', 'basketball_dad', 'badminton', 'running', 'splash']],
   ['12:00', 'Lunch', '🥪', ['lunch']],
   ['13:00', 'Nap or quiet time', '😴', ['nap', 'rest', 'relax']],
-  ['14:00', 'Learning games', '🧠', ['learn_letters', 'learn_numbers', 'addition', 'learn_colors', 'learn_shapes', 'matching', 'butterflies', 'pick_flowers', 'count_veg', 'memory']],
+  ['14:00', 'Learning games', '🧠', ['learn_letters', 'learn_numbers', 'addition', 'subtraction', 'learn_colors', 'learn_shapes', 'matching', 'butterflies', 'pick_flowers', 'count_veg', 'memory']],
   ['15:00', 'Play with Mom', '👩', ['play_mom', 'cook_mom', 'piano_mom', 'hug_mom']],
   ['15:30', 'Play with Dad', '👨', ['play_dad', 'basketball_dad', 'read_together', 'hug_dad']],
   ['16:00', 'Garden or playground', '🌻', ['gardening', 'pick_flowers', 'apples', 'butterflies', 'slide', 'swing', 'trampoline', 'sandcastle']],
   ['17:30', 'Help with dinner', '🍢', ['bbq', 'set_table', 'cook_mom', 'picnic']],
-  ['18:00', 'Dinner', '🍝', ['dinner', 'bbq', 'picnic']],
+  ['18:00', 'Dinner', '🍝', ['dinner', 'restaurant', 'bbq', 'picnic']],
   ['18:45', 'TV or relax', '📺', ['watch_tv', 'relax', 'photos', 'relax_pool']],
   ['19:15', 'Bedtime story', '🌜', ['bedtime_story', 'read_together', 'read_book']],
   ['19:45', 'Brush teeth & potty', '🦷', ['brush_teeth', 'toilet']],
@@ -224,7 +228,7 @@ const Wishes = {
     for (const n of Needs.wants(38)) {
       const line = NEED_LINES[n.id][day % 2];
       switch (n.id) {
-        case 'hunger': add(h >= 6 && h < 10 ? 'breakfast' : h >= 11 && h < 14 ? 'lunch' : h >= 17 && h < 20.5 ? 'dinner' : 'snack', line, n.id); break;
+        case 'hunger': add(h >= 6 && h < 10 ? 'breakfast' : h >= 11 && h < 14 ? 'lunch' : h >= 17 && h < 20.5 ? 'dinner' : 'house_snack', line, n.id); break;
         case 'energy': add(Clock.isNight() || h >= 19.5 ? 'sleep' : h >= 12 && h < 16 ? 'nap' : 'rest', line, n.id); break;
         case 'hygiene': add(h >= 17 ? 'bath' : 'shower', line, n.id); break;
         case 'bladder': add('toilet', line, n.id); break;
@@ -244,7 +248,7 @@ const Wishes = {
   },
 
   top() { return this.list()[0] || null; },
-  urgent() { return Needs.wants(30).length > 0; },
+  urgent() { return Needs.wants(38).length > 0; },
 };
 
 // --------------------------------------------------------- the activity flow

@@ -50,7 +50,14 @@ const App = {
     S.started = true;
     const id = S.scene && Scenes[S.scene] && !S.scene.startsWith('game:') && S.scene !== 'menu' ? S.scene : 'room:bedroom';
     Game.go(id);
-    setTimeout(() => Speech.say(`Hi again! ${Wishes.top()?.line || "Let's play!"}`), 600);
+    setTimeout(() => {
+      const top = Wishes.top();
+      const hungerCall = top?.why === 'hunger';
+      if (!hungerCall || !S.hungerVoiceDone) {
+        Speech.say(`Hi again! ${top?.line || "Let's play!"}`);
+        if (hungerCall) S.hungerVoiceDone = true;
+      }
+    }, 600);
   },
 };
 

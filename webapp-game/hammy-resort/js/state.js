@@ -29,6 +29,7 @@ function freshState() {
     garden: { plots: Array.from({ length: 6 }, () => ({ crop: null, planted: 0, water: 0, weeds: 0 })), apples: 0, flowers: 0, insects: [] },
     friends: { invited: null, hearts: {}, visited: {} },
     learned: { letters: [], numbers: [] },
+    hungerVoiceDone: false,
     asleep: false,
     lastReward: -999,
     settings: { music: true, sfx: true, narration: true, volume: 0.8, dpad: false, pad: 'auto', voiceStyle: 'cute', voice: '' },
@@ -201,7 +202,7 @@ const Weather = {
 // -------------------------------------------------------------------- needs
 
 const NEEDS = [
-  { id: 'hunger', name: 'Hunger', kid: 'Tummy', icon: '🍎', awake: 6, asleep: 2 },
+  { id: 'hunger', name: 'Hunger', kid: 'Tummy', icon: '🍎', awake: 3, asleep: 1 },
   { id: 'energy', name: 'Energy', kid: 'Energy', icon: '⚡', awake: 4, asleep: -14 },
   { id: 'hygiene', name: 'Hygiene', kid: 'Clean', icon: '🫧', awake: 3, asleep: 0.4 },
   { id: 'bladder', name: 'Bladder', kid: 'Potty', icon: '🚽', awake: 7, asleep: 1.5 },
@@ -229,10 +230,12 @@ const Needs = {
       const rate = asleep ? n.asleep : n.awake;
       S.needs[n.id] = clamp(S.needs[n.id] - rate * hours, 0, 100);
     }
+    if (S.needs.hunger >= 38) S.hungerVoiceDone = false;
   },
 
   apply(effects = {}) {
     for (const [k, v] of Object.entries(effects)) if (k in S.needs) S.needs[k] = clamp(S.needs[k] + v, 0, 100);
+    if (S.needs.hunger >= 38) S.hungerVoiceDone = false;
     Save.mark();
   },
 
@@ -316,7 +319,7 @@ const STICKERS = [
   { id: 'singer', icon: '🎤', name: 'Super Singer', how: 'Sing karaoke' },
   { id: 'reader', icon: '📚', name: 'Bookworm', how: 'Read 3 books' },
   { id: 'abc', icon: '🔤', name: 'ABC Star', how: 'Learn letters' },
-  { id: 'numbers', icon: '🔢', name: 'Number Whiz', how: 'Count or add' },
+  { id: 'numbers', icon: '🔢', name: 'Number Whiz', how: 'Count, add or take away' },
   { id: 'artist', icon: '🎨', name: 'Artist', how: 'Draw a picture' },
   { id: 'builder', icon: '🧱', name: 'Builder', how: 'Build a tower' },
   { id: 'swimmer', icon: '🏊', name: 'Splash Star', how: 'Go swimming' },
@@ -386,7 +389,7 @@ const Rewards = {
     if (done('karaoke')) this.sticker('singer');
     if (Object.values(S.books).filter(b => b.done).length >= 3) this.sticker('reader');
     if (done('learn_letters')) this.sticker('abc');
-    if (cats(['learn_numbers', 'addition', 'count_veg']) > 0) this.sticker('numbers');
+    if (cats(['learn_numbers', 'addition', 'subtraction', 'count_veg']) > 0) this.sticker('numbers');
     if (done('drawing')) this.sticker('artist');
     if (done('build_tower')) this.sticker('builder');
     if (done('swim')) this.sticker('swimmer');

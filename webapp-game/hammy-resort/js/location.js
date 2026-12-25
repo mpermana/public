@@ -460,7 +460,11 @@ function makeLocation(def) {
     const w = Wishes.top();
     if (!w || (arrival && !Wishes.urgent())) return;
     this.ham.bubble = { text: w.line, icon: w.act.icon, t: 6 };
-    if (w.line !== this.lastLine) Speech.say(w.line, { interrupt: false });
+    const hungerCall = w.why === 'hunger';
+    if (w.line !== this.lastLine && (!hungerCall || !S.hungerVoiceDone)) {
+      Speech.say(w.line, { interrupt: false });
+      if (hungerCall) S.hungerVoiceDone = true;
+    }
     this.lastLine = w.line;
   };
 

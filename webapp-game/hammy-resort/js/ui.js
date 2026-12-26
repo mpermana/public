@@ -51,7 +51,7 @@ const UI = {
     }
     const needs = $('hud-needs');
     for (const n of NEEDS.slice(0, 5)) {
-      const d = el('div', 'need', `<span class="ni">${n.icon}</span><span class="nb"><i></i></span>`);
+      const d = el('div', 'need', `<span class="ni">${n.icon}</span><span class="nb"><i></i><b></b></span><span class="over-num"></span>`);
       d.dataset.need = n.id;
       d.title = n.name;
       needs.append(d);
@@ -147,11 +147,16 @@ const UI = {
     $('hud-name').textContent = S.hamster.name;
     $('hud-mood').textContent = MOODS[mood];
     for (const d of document.querySelectorAll('#hud-needs .need')) {
-      const v = S.needs[d.dataset.need], bar = d.querySelector('i');
-      bar.style.width = `${Math.max(4, v)}%`;
-      bar.style.background = Needs.color(v);
+      const id = d.dataset.need, v = S.needs[id], bar = d.querySelector('i'), { base, over } = Needs.split(v);
+      bar.style.width = `${Math.max(4, base)}%`;
+      bar.style.background = Needs.color(base);
+      d.querySelector('b').style.width = `${Math.round(over * 100)}%`;
       d.classList.toggle('low', v < 30);
-      d.title = `${NEED[d.dataset.need].name}: ${Math.round(v)}`;
+      // The tummy shows what it really says when Hammy has had a big meal.
+      d.querySelector('.over-num').textContent = id === 'hunger' && v > 100.5 ? `${Math.round(v)}%` : '';
+      d.title = id === 'hunger'
+        ? `Tummy: ${Math.round(v)}% full${v > 100.5 ? ' — plenty!' : ''}`
+        : `${NEED[id].name}: ${Math.round(v)}`;
     }
     $('hud-time').textContent = Clock.label();
     $('hud-day').textContent = Clock.dayName();
@@ -349,10 +354,13 @@ const UI = {
       body.append(head);
       const meters = el('div', 'meters');
       for (const n of NEEDS) {
-        const v = Math.round(S.needs[n.id]);
-        meters.append(el('div', 'meter', `<span class="mi">${n.icon}</span><span class="mt"><b>${n.name}</b> <small>(${n.kid})</small><div class="mb"><i style="width:${Math.max(4, v)}%;background:${Needs.color(v)}"></i></div></span>`));
+        const v = Math.round(S.needs[n.id]), { base, over } = Needs.split(S.needs[n.id]);
+        const extra = over > 0 ? `<b style="width:${over}%"></b>` : '';
+        const num = n.id === 'hunger' && v > 100 ? ` <em>${v}% full</em>` : '';
+        meters.append(el('div', 'meter', `<span class="mi">${n.icon}</span><span class="mt"><b>${n.name}</b> <small>(${n.kid})</small>${num}<div class="mb"><i style="width:${Math.max(4, base)}%;background:${Needs.color(Math.min(100, v))}"></i>${extra}</div></span>`));
       }
       body.append(meters);
+      this.statusFood(body);
       const next = Rewards.nextUnlock();
       body.append(el('h3', '', `⭐ ${S.stars} stars`));
       if (next) {
@@ -370,6 +378,43 @@ const UI = {
       if (top && hungerCall && !S.hungerVoiceDone) S.hungerVoiceDone = true;
       Speech.say(`${S.hamster.name} is ${MOODS[mood]}. ${speakTop ? top.line : ''}`);
     });
+  },
+
+  // The purse and the take-home boxes, in the same pictures as the table.
+  statusFood(body) {
+    const purse = el('div', 'chip-row');
+    purse.append(el('span', 'chip flat', `🪙 ${Purse.coins()} play coin${Purse.coins() === 1 ? '' : 's'}`));
+    const stamps = Object.entries(S.restaurant.stamps || {});
+    for (const [id, n] of stamps) purse.append(el('span', 'chip flat', `🌞 ${esc(VENUE[id]?.name || id)} ×${n}`));
+    body.append(purse);
+    const boxes = S.restaurant.leftovers || [];
+    if (!boxes.length) return;
+    body.append(el('h3', '', `🥡 ${boxes.length} box${boxes.length === 1 ? '' : 'es'} to take home`));
+    const grid = el('div', 'grid-items');
+    boxes.forEach((box, i) => {
+      const b = el('button', 'item', '');
+      const c = el('canvas');
+      c.width = 160;
+      c.height = 120;
+      c.className = 'ii';
+      const g = c.getContext('2d');
+      dishPicture(g, box.dish, 80, 74, 120, 'half');
+      b.append(c, document.createTextNode(DISHES[box.dish]?.name || 'Leftovers'));
+      b.title = `From the ${VENUE[box.venue]?.name || 'restaurant'}`;
+      b.addEventListener('click', () => {
+        Snd.munch();
+        // Boxed food keeps the flag it was saved with, so a serving can
+        // never fill the tummy twice.
+        Fullness.serve(box);
+        S.restaurant.leftovers.splice(i, 1);
+        Save.mark();
+        this.updateHud(true);
+        Speech.say('Mmm, still yummy!');
+        this.openStatus();
+      });
+      grid.append(b);
+    });
+    body.append(grid);
   },
 
   openStickers() {

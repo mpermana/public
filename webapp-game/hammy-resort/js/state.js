@@ -19,6 +19,9 @@ function freshState() {
     weather: { day: 0, kind: 'sunny', rainFrom: 0, rainTo: 0 },
     speed: 1,
     stars: 0,
+    coins: Purse.DAILY,          // play coins, topped up every morning
+    body: { avg: 62, meal: 0 },  // how round Hammy looks (see Body)
+    restaurant: { visit: null, favorites: [], leftovers: [], stamps: {}, cap: Fullness.CAP },
     today: { day: 0, done: [] },
     counts: {},
     stickers: [],
@@ -130,6 +133,7 @@ const Clock = {
   newDay() {
     S.today = { day: S.time.day, done: [] };
     Weather.roll();
+    Purse.allowance();
     Save.mark();
   },
 
@@ -228,13 +232,22 @@ const Needs = {
     const hours = minutes / 60, asleep = S.asleep;
     for (const n of NEEDS) {
       const rate = asleep ? n.asleep : n.awake;
-      S.needs[n.id] = clamp(S.needs[n.id] - rate * hours, 0, 100);
+      // Hunger is read as fullness and may sit above 100 after a big meal;
+      // ordinary decay then uses that extra up first.
+      S.needs[n.id] = clamp(S.needs[n.id] - rate * hours, 0, n.id === 'hunger' ? Fullness.cap() : 100);
     }
     if (S.needs.hunger >= 38) S.hungerVoiceDone = false;
   },
 
+  // Anything that feeds Hammy goes through the one serving rule, wherever it
+  // is eaten: the first bite tops the gauge up to full, a serving on top of
+  // that adds a little, and nothing goes past the cap.
   apply(effects = {}) {
-    for (const [k, v] of Object.entries(effects)) if (k in S.needs) S.needs[k] = clamp(S.needs[k] + v, 0, 100);
+    for (const [k, v] of Object.entries(effects)) {
+      if (!(k in S.needs)) continue;
+      if (k === 'hunger' && v > 0) Fullness.serve();
+      else S.needs[k] = clamp(S.needs[k] + v, 0, k === 'hunger' ? Fullness.cap() : 100);
+    }
     if (S.needs.hunger >= 38) S.hungerVoiceDone = false;
     Save.mark();
   },
@@ -251,6 +264,9 @@ const Needs = {
   },
 
   color(v) { return v >= 60 ? '#7ed99a' : v >= 30 ? '#ffd34d' : '#ff9ec4'; },
+
+  // How full the base bar is, and how much sits past full (0..1 of the cap).
+  split(v) { return { base: Math.min(100, v), over: Math.max(0, v - 100) / Math.max(1, Fullness.cap() - 100) }; },
 };
 
 // --------------------------------------------------------------------- mood
@@ -417,5 +433,6 @@ const State = {
     const minutes = dt * rate;
     Clock.advance(minutes);
     Needs.tick(minutes);
+    Body.tick(dt);
   },
 };

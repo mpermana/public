@@ -516,7 +516,7 @@ function makeLocation(def) {
 
   scene.draw = function (ctx) {
     // Outdoors the sky is live (time of day, weather) behind the cached ground.
-    if (this.outdoor) Sky.draw(ctx, 0, 0, W, (this.horizon || 340) + 60, { seed: this.id.length, clouds: 4, sunX: 0.82 });
+    if (this.outdoor) Sky.draw(ctx, 0, 0, W, (this.horizon || 340) + 60, { seed: this.id.length, clouds: 4, sunX: this.sunX ?? 0.82 });
     Cache.draw(ctx, `scene:${this.id}`, 0, 0, W, H, g => this.drawBack(g));
     if (this.doors.length) this.drawGateways(ctx);
     this.drawDyn?.(ctx);

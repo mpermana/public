@@ -59,7 +59,9 @@ act('lunch', 'Eat lunch', '🥪', 'room:kitchen', 'table', 30, { hunger: 50 }, 2
 act('dinner', 'Family dinner', '🍝', 'room:kitchen', 'table', 40, { hunger: 50, social: 12 }, 2, { game: 'meal', params: { meal: 'dinner' }, with: 'family', tags: ['meal', 'family'], hours: [17, 20.5], say: "Let's have dinner with Mom and Dad!" });
 act('snack', 'Have a snack', '🍪', 'room:kitchen', 'fridge', 10, { hunger: 22, fun: 4 }, 1, { game: 'meal', params: { meal: 'snack' }, tags: ['meal'], say: 'Can we have a little snack?' });
 act('house_snack', 'Snack near the houses', '🧺', 'village', 'snack', 10, { hunger: 22, fun: 4 }, 1, { game: 'meal', params: { meal: 'snack' }, tags: ['meal'], say: 'There is a snack basket near the houses!' });
-act('restaurant', 'Eat at a restaurant', '🍽️', 'restaurant', 'table', 35, { hunger: 50, social: 12 }, 2, { game: 'restaurant', with: 'family', tags: ['meal', 'family'], say: 'Can we eat at a restaurant together?' });
+// A whole restaurant visit: the fullness comes from the meal itself (see
+// Fullness), so this only counts the company and the fun of going out.
+act('restaurant', 'Eat at a restaurant', '🍽️', 'restaurant', null, 35, { social: 14, fun: 10 }, 3, { scene: 'restaurant', with: 'family', tags: ['meal', 'family'], say: 'Can we eat at a restaurant together?' });
 act('cook_mom', 'Cook with Mom', '🥣', 'room:kitchen', 'stove', 30, { social: 20, learning: 10, fun: 10, hunger: 10 }, 3, { game: 'cook', with: 'mom', tags: ['family'], say: "Let's cook something yummy with Mom!" });
 act('wash_dishes', 'Wash the dishes', '🧽', 'room:kitchen', 'sink', 15, { fun: 6, learning: 4, social: 4 }, 2, { game: 'scrub', params: { kind: 'dishes' }, tags: ['chore'], say: 'I can help wash the dishes!' });
 
@@ -335,6 +337,11 @@ const Activity = {
     } else if (a.inline) {
       cur.phase = 'doing';
       Game.scene.beginInline?.(a, cur.params);
+    } else if (a.scene) {
+      // Activities that play out across their own scenes (a restaurant
+      // visit): the scene calls Activity.complete when it is finished.
+      cur.phase = 'doing';
+      if (Game.id !== a.scene) Game.go(a.scene);
     } else if (a.panel === 'wardrobe') {
       cur.phase = 'doing';
       UI.openWardrobe(() => this.complete());

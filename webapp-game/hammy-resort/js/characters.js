@@ -299,6 +299,10 @@ function drawHamster(ctx, x, y, h, o = {}) {
 
   const tx = P.turn; // face shifts toward where Hammy is walking
   const line = fur.dark;
+  // Hammy's torso blends from slightly leaner to softly rounder with
+  // fullness. Head, ears, paws, feet and hat anchors do not move.
+  const girth = o.girth || (kind === 'hammy' ? Body.girth() : null);
+  const bw = 35 * (girth ? girth.x : 1), bh = 33 * (girth ? girth.y : 1);
 
   // Feet
   if (!P.swim) {
@@ -313,7 +317,7 @@ function drawHamster(ctx, x, y, h, o = {}) {
   // Silhouette: body + head, outlined once.
   ctx.lineWidth = 4.4;
   ctx.strokeStyle = line;
-  ellipse(ctx, 0, -37, 35, 33); ctx.stroke();
+  ellipse(ctx, 0, -37, bw, bh); ctx.stroke();
   ellipse(ctx, tx * 0.3, -66, 32, 28); ctx.stroke();
   for (const ex of [-21, 21]) { circle(ctx, ex + tx * 0.2, -90, 10.5); ctx.stroke(); }
   for (const ex of [-21, 21]) {
@@ -328,7 +332,7 @@ function drawHamster(ctx, x, y, h, o = {}) {
   g.addColorStop(0, shade(fur.main, 0.14));
   g.addColorStop(1, shade(fur.main, -0.04));
   ctx.fillStyle = g;
-  ellipse(ctx, 0, -37, 35, 33); ctx.fill();
+  ellipse(ctx, 0, -37, bw, bh); ctx.fill();
   ellipse(ctx, tx * 0.3, -66, 32, 28); ctx.fill();
   if (fur.patch) {
     ctx.save();
@@ -356,7 +360,7 @@ function drawHamster(ctx, x, y, h, o = {}) {
 
   // Belly and muzzle in the light fur.
   ctx.fillStyle = fur.light;
-  ellipse(ctx, 0, -30, 23, 22);
+  ellipse(ctx, 0, -30, 23 * (girth ? girth.x : 1), 22 * (girth ? girth.y : 1));
   ctx.fill();
   ellipse(ctx, tx * 0.8, -56, 21 * P.cheeks, 13);
   ctx.fill();

@@ -76,12 +76,73 @@ browser after every change and when the tab is closed.
 | 🛝 Playground | slide, swing (push at the right moment), trampoline, sandcastle builder, ball-pit treasure hunt, seesaw with Dad, climbing dome, toy cars |
 | 🌻 Garden | plant, water, weed and harvest five crops (growth stages are saved and keep growing over game time), pick and count apples, bug hunt with fun facts, flower quiz, count the veggies, fish pond |
 | 🍢 Barbecue Area | make veggie skewers while Dad does the grilling, set the table, family picnic |
+| 🍽️ Restaurants | three seaside venues (Acorn Café, Noodle Nook, Garden Bistro): look in the window and heart a favorite dish, book a table or walk in, check in with the host, wait with a pager, be seated, order from an illustrated menu, watch the cook, eat, box up what is left, match the bill and pay with play coins |
 | 🕹️ Games Zone | memory cards, bowling (with bumpers), shape sorting, color sorting, jigsaw, air hockey |
 | 🏘️ Friends Village | six friends (Pip, Nutmeg, Coco, Mochi, Biscuit, Sunny), each with a house, personality and favorite game; play together, share a snack, dance party, a friend's birthday party (a different friend each weekday), invite a friend to follow Hammy around the resort |
 
 Mom and Dad move around the resort on their own daily routine; tap them for
 hugs and games. Swimming always happens with a grown-up in the water, and
 only Dad touches the barbecue grill.
+
+## A restaurant visit
+
+Every visit is one saved record, so it can be left and picked up again: the
+booking, who came along, the table, what was ordered, which servings have been
+started, what was boxed up, and whether the bill has been settled.
+
+1. **Window shopping** — tap a dish behind the glass to hear its name, see
+   what goes into it and count its price in coin dots; 🤍 hearts a favorite,
+   which shows up again on the menu at the table. Nothing is bought here.
+2. **Reserve or walk in** — *Table now* or *Book for later* (a sun sitting at
+   midday, a moon sitting in the evening), with a picture ticket to match at
+   the door. A booking can be changed or cancelled, and missing one costs
+   nothing.
+3. **Check in and wait** — the host waves, the ticket is matched to the page
+   in the book, and if the table is not ready yet there is a pager, a menu to
+   browse, a shape game, or *Ready now*. The table is held until the child is
+   ready.
+4. **Be seated** — the host walks at Hammy's pace, pulls out the chair and
+   hands over the menu. Unfold the napkin, pour the water.
+5. **Order** — up to three big pictures per spread, a close-up with the name
+   spoken aloud, the price and what is left in the purse shown before
+   anything is chosen, and the server repeating the order back in pictures to
+   confirm or change.
+6. **Wait and eat** — watch the cook through the pass, color a placemat or
+   skip ahead. The plate that arrives is the same picture as the menu, in its
+   full, partly eaten and empty states. Tap or drag the food to take a bite,
+   then *More*, *All done* or *Box it up*.
+7. **Restroom** — available from arrival to leaving, with footprints to
+   follow, a stall door to close, a flush, and wet / soap / rub / rinse / dry.
+   The visit waits exactly where it was. No accidents, no fuss.
+8. **The bill** — match each dish to its picture on the receipt, count the
+   coins, and add a thank-you of nothing, one or two coins (off at venues
+   that do not take tips). The goodbye is the same whatever is chosen.
+9. **Pay and leave** — drop coins on the tray, drag them, or let the server
+   count; a pretend card works too. Change comes back, the receipt is stamped
+   with the venue's own mark, the boxes come home. Leaving before ordering is
+   free, and an unpaid bill can always be settled later.
+
+Each venue keeps its own ritual: a sun stamp at the Acorn Café, a lid to lift
+at the Noodle Nook, a sprig for the vase at the Garden Bistro.
+
+## Play coins and the tummy
+
+- **Play coins** are pretend money, drawn as acorn tokens and shown as
+  countable dots. The purse is topped up to five each morning and never
+  emptied by the game. Ordering holds the coins; paying spends them once,
+  and nothing is ever charged twice, however many taps or reloads arrive.
+- **The hunger meter is a fullness meter:** 0 is empty and 100 is comfortably
+  full. The first bite of a new serving fills Hammy to exactly 100 if the
+  tummy was below it, and otherwise adds 20 points up to a cap of 160 — so
+  12 becomes 100, 99 becomes 100, 100 becomes 120 and 155 becomes 160. Later
+  bites of the same serving are just for fun, a fresh helping counts again,
+  and plain water never counts. Above 100 the meter keeps its full bar and
+  grows a striped extension with the real percentage beside it, and the extra
+  is what drains away first.
+- **Hammy's shape** follows the tummy: a little rounder after a big meal, a
+  little leaner after a long play, between fixed bounds. Nothing in the game
+  grades, rewards or comments on it — at the cap Hammy simply says *"My tummy
+  feels full. Let's save some!"*, and stopping is as easy as carrying on.
 
 ## Needs, time and rewards
 
@@ -138,6 +199,10 @@ js/location.js        walkable location scenes: pathfinding, objects, Mom / Dad 
 js/scenes/map.js      the world map (and the menu background)
 js/scenes/house.js    dollhouse overview and the ten rooms
 js/scenes/outdoor.js  pool, sports, playground, garden, barbecue, games zone, village
+js/restaurant.js      venues, dishes, the purse, the fullness rule and the one resumable visit record
+js/restaurant-art.js  acorn emblem, dish pictures, staff, tickets, coins, awnings, booths
+js/scenes/restaurant.js        the promenade (window shopping, booking) and the welcome inside
+js/scenes/restaurant-table.js  at the table: menu, meal, bill, paying, and the restroom
 js/games/base.js      mini-game frame + quiz, drag-and-drop, scrub, tap and steer patterns
 js/games/*.js         the mini-games (home, learning, music, reading, sports, arcade, outside, family)
 js/app.js             boot and main loop
@@ -156,6 +221,20 @@ js/app.js             boot and main loop
   `this.oops()` for feedback and `this.finish(bonus)` when done.
 - **A room:** `room('<id>', { shell, spots, family, draw, drawDyn, blocks })`
   in `js/scenes/house.js`, plus an entry in `ROOMS` and `HOUSE_ROOMS`.
+- **A dish:** an entry in `DISHES` (`js/restaurant.js`) with its price,
+  color, ingredient pictures and spoken line, a painter in `DISH_ART`
+  (`js/restaurant-art.js`) handling `full`, `half` and `empty`, and the id in
+  some venue's `dishes`. It then appears in the window, the menu, the order,
+  the pass, the table, the box, the status panel and the receipt.
+- **A restaurant:** an entry in `VENUES` with its colors, menu, host and
+  server, `tipping`, and a `ritual` (`sun`, `lid` or `sprig`), plus a
+  shopfront position in `STOREFRONTS` (`js/scenes/restaurant.js`).
+
+### Tests
+
+`node --test tests/` runs the unit tests: `tests/narration.test.cjs` for the
+voice queue and `tests/restaurant.test.cjs` for the fullness rule, leftovers,
+old saves, tips and single payment.
 
 While developing, `index.html?scene=game:piano` (or `?scene=pool`,
 `?scene=room:kitchen`…) jumps straight into a scene, and `?time=18.5` sets

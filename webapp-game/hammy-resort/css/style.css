@@ -60,8 +60,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 #hud-needs { gap: 6px; padding: 0 12px; }
 .need { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 38px; }
 .need .ni { font-size: 20px; line-height: 1; }
-.need .nb { width: 34px; height: 8px; border-radius: 4px; background: #eee3f3; overflow: hidden; }
+.need .nb { position: relative; width: 34px; height: 8px; border-radius: 4px; background: #eee3f3; overflow: hidden; }
 .need .nb i { display: block; height: 100%; width: 50%; border-radius: 4px; background: #7ed99a; transition: width 0.6s, background 0.6s; }
+/* Past comfortably full the bar stays full and a striped band fills on top,
+   so a big meal reads as "extra" rather than as a longer bar. */
+.need .nb b { position: absolute; inset: 0; width: 0; border-radius: 4px; transition: width 0.6s;
+  background: repeating-linear-gradient(115deg, #ffb86b 0 4px, #ffe2b0 4px 8px); }
+.need .over-num { height: 11px; font-size: 10px; font-weight: 800; color: #c9762a; line-height: 11px; }
 .need.low .ni { animation: wiggle 1.4s ease-in-out infinite; }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
 
@@ -268,8 +273,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .meter .mi { font-size: 32px; width: 42px; text-align: center; }
 .meter .mt { flex: 1; }
 .meter .mt b { font-size: 17px; }
-.meter .mb { height: 18px; margin-top: 4px; border-radius: 9px; background: #eee3f3; overflow: hidden; }
+.meter .mb { position: relative; height: 18px; margin-top: 4px; border-radius: 9px; background: #eee3f3; overflow: hidden; }
 .meter .mb i { display: block; height: 100%; border-radius: 9px; }
+/* Fuller than full: a striped extension at the right end of the same bar. */
+.meter .mb b { position: absolute; top: 0; right: 0; bottom: 0; width: 0; border-radius: 9px; background: repeating-linear-gradient(115deg, #ffb86b 0 4px, #ffe2b0 4px 8px); }
+.meter .mt em { font-style: normal; font-size: 14px; font-weight: 800; color: #c9762a; }
 
 .status-top { display: flex; align-items: center; gap: 20px; margin-bottom: 14px; }
 .status-top canvas { width: 140px; height: 140px; border-radius: 50%; background: #ffeacc; flex: none; }
@@ -285,6 +293,8 @@ button:disabled { opacity: 0.45; cursor: default; }
   font-size: 13px; font-weight: 700; text-align: center;
 }
 .item .ii { font-size: 42px; line-height: 1.1; }
+.item canvas.ii { width: 88px; height: 66px; }
+.chip.flat { background: #fff6e6; box-shadow: none; }
 .item.locked .ii { filter: grayscale(1) brightness(1.6); opacity: 0.35; }
 .item.locked { color: var(--ink-soft); }
 .item.on { background: var(--yellow); }

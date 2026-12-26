@@ -15,15 +15,6 @@ const MEALS = {
   snack: { title: 'Snack', foods: ['🍪', '🍎', '🧀', '🍇', '🥕', '🌻'], need: 2, wall: '#eef3ff' },
 };
 
-const RESTAURANTS = [
-  { name: "McDonald's", icon: '🍔', color: '#ffd34d', menu: ['Burgers', 'Fries'] },
-  { name: 'Pizza Hut', icon: '🍕', color: '#ff9b8f', menu: ['Pizza', 'Pasta'] },
-  { name: 'KFC', icon: '🍗', color: '#f37b70', menu: ['Chicken', 'Fries'] },
-  { name: "Nando's", icon: '🌶️', color: '#e89d60', menu: ['Chicken', 'Wraps'] },
-  { name: 'Taco Bell', icon: '🌮', color: '#c9b6ff', menu: ['Tacos', 'Burritos'] },
-];
-const RESTAURANT_FOODS = { Burgers: '🍔', Fries: '🍟', Pizza: '🍕', Pasta: '🍝', Chicken: '🍗', Wraps: '🌯', Tacos: '🌮', Burritos: '🌯' };
-
 // A close-up of a table, with Hammy (and family) sitting behind it.
 function tableScene(ctx, wall, who = []) {
   gameBackdrop(ctx, wall, shade(wall, -0.05), { pattern: 'stripes', accent: shade(wall, -0.04) });
@@ -103,75 +94,6 @@ defineGame('meal', {
   },
   keyDown(e) {
     const n = this.tray.length;
-    if (e.code === 'ArrowLeft') this.focus = (this.focus + n - 1) % n;
-    if (e.code === 'ArrowRight') this.focus = (this.focus + 1) % n;
-    if (e.code === 'Enter' || e.code === 'Space') this.pick(this.focus);
-  },
-  hammyAt() { return { x: 800, y: 400 }; },
-});
-
-defineGame('restaurant', {
-  init() {
-    this.stage = 'brand';
-    this.brand = null;
-    this.food = null;
-    this.focus = 0;
-    this.eatT = 0;
-    this.family = this.act.with === 'family';
-    this.say('Choose a restaurant!');
-  },
-  choices() {
-    return this.stage === 'brand' ? RESTAURANTS : this.brand?.menu.map(name => ({ name, icon: RESTAURANT_FOODS[name], color: '#ffffff' })) || [];
-  },
-  layout() {
-    const choices = this.choices(), n = choices.length, cw = n > 3 ? 220 : 260, gap = 40, total = n * cw + (n - 1) * gap;
-    const x0 = (W - total) / 2;
-    return choices.map((c, i) => ({ c, x: x0 + i * (cw + gap), y: 430, w: cw, h: 190 }));
-  },
-  tick(dt) {
-    if (this.stage !== 'eat') return;
-    this.eatT += dt;
-    if (this.eatT > 2.4) this.finish(1, 'Yummy! What a tasty restaurant!');
-  },
-  render(ctx) {
-    if (this.stage === 'eat') {
-      const who = this.family ? [{ kind: 'mom', x: 360, h: 330, facing: 1 }, { kind: 'dad', x: 1240, h: 350, facing: -1, seed: 2 }] : [];
-      tableScene(ctx, '#fff7e8', who);
-      tableFront(ctx, '#ffd6e5');
-      drawHamster(ctx, 800, 700, 360, { pose: 'eat', holding: RESTAURANT_FOODS[this.food], mood: 'happy', t: Game.time });
-      drawText(ctx, `${this.brand.name}  •  ${this.food}`, W / 2, 210, 38, { color: '#7b6a8f' });
-      return;
-    }
-    gameBackdrop(ctx, '#fff7e8', '#ffe6f0', { pattern: 'dots', accent: '#ffe0ea' });
-    drawText(ctx, this.stage === 'brand' ? 'Choose a restaurant!' : `Choose food at ${this.brand.name}!`, W / 2, 250, 54, { color: '#7b6a8f' });
-    for (const [i, L] of this.layout().entries()) {
-      const focus = Input.lastDevice === 'key' && i === this.focus;
-      card(ctx, L.x, L.y, L.w, L.h, { color: focus ? '#fff3b8' : L.c.color || '#ffffff', glow: focus });
-      drawEmoji(ctx, L.c.icon, L.x + L.w / 2, L.y + 76, 96);
-      drawText(ctx, L.c.name, L.x + L.w / 2, L.y + 150, 27, { color: PAL.ink });
-    }
-  },
-  pick(i) {
-    const L = this.layout()[i];
-    if (!L) return;
-    if (this.stage === 'brand') {
-      this.brand = L.c;
-      this.stage = 'food';
-      this.focus = 0;
-      this.say(`Choose food at ${this.brand.name}!`);
-    } else if (this.stage === 'food') {
-      this.food = L.c.name;
-      this.stage = 'eat';
-      this.eatT = 0;
-      this.say(`${this.food} from ${this.brand.name}! Yummy!`);
-    }
-  },
-  down(p) {
-    const i = this.layout().findIndex(L => p.x >= L.x && p.x <= L.x + L.w && p.y >= L.y && p.y <= L.y + L.h);
-    if (i >= 0) this.pick(i);
-  },
-  keyDown(e) {
-    const n = this.layout().length;
     if (e.code === 'ArrowLeft') this.focus = (this.focus + n - 1) % n;
     if (e.code === 'ArrowRight') this.focus = (this.focus + 1) % n;
     if (e.code === 'Enter' || e.code === 'Space') this.pick(this.focus);
